@@ -1,0 +1,1962 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>CASE NO. 2026-CF-0722 | 저탄장의 진실</title>
+<meta name="description" content="그건 살인사건이 아니었다. 발전소 저탄장에서 벌어진 죽음의 진실을 파헤쳐라.">
+<meta property="og:title" content="저탄장의 진실 | CASE NO. 2026-CF-0722">
+<meta property="og:description" content="그건 살인사건이 아니었다. 밀폐공간과 폭염이 만든 산업재해 미스터리.">
+<meta property="og:type" content="website">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --accent-jihyun: #4A90D9;
+    --accent-minjun: #6BB8A8;
+    --accent-huyun: #E8913A;
+    --accent-prosecutor: #C04040;
+    --accent-judge: #C8A830;
+    --accent-narration: #8878D0;
+    --gold: #C8A830;
+    --text: rgba(255,255,255,0.93);
+    --text-dim: rgba(255,255,255,0.45);
+    --font: 'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif;
+    --mono: 'SF Mono','Consolas',monospace;
+    --serif: 'Georgia','Nanum Myeongjo','Times New Roman',serif;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body {
+    margin:0; padding:0;
+    background:#000;
+    overflow:hidden;
+    user-select:none;
+  }
+  body {
+    font-family:var(--font);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    width:100vw;
+    height:100vh;
+  }
+
+  /* ── 레이어 구조 ── */
+  #game {
+    position:relative;
+    width:100vw;
+    height:100vh;
+  }
+
+  #bg-layer { position:absolute; inset:0; background:#111118; }
+  #bg-layer img { width:100%; height:100%; object-fit:cover; opacity:0.82; transition:opacity 0.5s; }
+
+  #video-layer { position:absolute; inset:0; display:none; background:#000; z-index:10; }
+  #video-layer video { width:100%; height:100%; object-fit:cover; }
+  #video-skip {
+    position:absolute; bottom:32px; right:32px;
+    background:rgba(0,0,0,0.6); border:1px solid rgba(255,255,255,0.2);
+    color:rgba(255,255,255,0.7); padding:8px 20px; border-radius:4px;
+    font-size:14px; cursor:pointer; font-family:var(--font);
+  }
+
+  #vignette { position:absolute; inset:0; pointer-events:none; z-index:2;
+    background:radial-gradient(ellipse at center, transparent 45%, rgba(0,0,0,0.55) 100%); }
+
+  #verdict-overlay {
+    position:absolute; inset:0; z-index:22; display:none; pointer-events:none;
+    align-items:center; justify-content:center; flex-direction:column; gap:12px;
+    background:radial-gradient(circle at center, rgba(255,255,255,0.12), transparent 42%);
+  }
+  #verdict-overlay.show { display:flex; animation:verdictDrop 0.34s ease-out both; }
+  .verdict-label {
+    font-family:var(--serif); font-size:104px; line-height:1; font-weight:800;
+    color:rgba(255,255,255,0.94); letter-spacing:0.16em;
+    text-shadow:0 6px 24px rgba(0,0,0,0.72), 0 0 1px rgba(255,255,255,0.85);
+    border:4px solid rgba(255,255,255,0.82); padding:18px 30px 20px 46px;
+    transform:rotate(-7deg);
+  }
+  .verdict-sub {
+    margin-top:6px; font-size:13px; color:rgba(255,255,255,0.76);
+    font-family:var(--mono); letter-spacing:0.18em; text-shadow:0 3px 14px rgba(0,0,0,0.8);
+  }
+  @keyframes verdictDrop {
+    from { opacity:0; transform:scale(1.28) rotate(2deg); filter:blur(2px); }
+    to { opacity:1; transform:scale(1) rotate(0); filter:blur(0); }
+  }
+
+  /* ── 타임스탬프 ── */
+  #timestamp {
+    position:absolute; top:20px; left:20px; z-index:8;
+    display:flex; align-items:center; gap:8px;
+    background:rgba(0,0,0,0.72); border:1px solid rgba(255,255,255,0.1);
+    border-radius:4px; padding:6px 14px;
+    font-family:var(--mono); font-size:13px; color:rgba(255,255,255,0.85);
+    letter-spacing:0.06em; opacity:0; transition:opacity 0.4s;
+  }
+  #timestamp.show { opacity:1; }
+  .ts-dot { width:6px; height:6px; border-radius:50%; background:#E05050; animation:blink 1.2s infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.1} }
+
+  /* ── 캐릭터 ── */
+  #char-layer { position:absolute; inset:0; pointer-events:none; z-index:3; }
+  .char-sprite { position:absolute; bottom:210px; height:74%; object-fit:contain; transition:opacity 0.3s,filter 0.3s; }
+  .char-left { left:4%; }
+  .char-center { left:50%; transform:translateX(-50%); }
+  .char-right { right:4%; }
+  .char-dim { filter:brightness(0.5); opacity:0.5; }
+
+  /* ── 인벤토리 (우상단) ── */
+  #inventory {
+    position:absolute; top:20px; right:20px; z-index:12;
+    display:flex; flex-direction:column; gap:6px; max-width:230px;
+  }
+  .inv-item {
+    display:flex; align-items:center; gap:8px;
+    background:rgba(0,0,0,0.78); border:1px solid rgba(255,255,255,0.15);
+    border-radius:6px; padding:7px 12px; cursor:pointer;
+    transition:all 0.2s; animation:slideIn 0.35s ease;
+  }
+  @keyframes slideIn { from{opacity:0;transform:translateX(16px)} to{opacity:1;transform:translateX(0)} }
+  .inv-item:hover { border-color:rgba(255,255,255,0.4); background:rgba(255,255,255,0.07); }
+  .inv-item.evidence { border-color:var(--gold); }
+  .inv-item.evidence:hover { background:rgba(200,168,48,0.12); }
+  .inv-item.selected { border-color:#fff; background:rgba(255,255,255,0.14); box-shadow:0 0 18px rgba(200,168,48,0.3); }
+  .inv-item.selected::after {
+    content:'선택됨'; font-size:10px; color:#fff; border:1px solid rgba(255,255,255,0.35);
+    border-radius:3px; padding:2px 5px; margin-left:4px; flex-shrink:0;
+  }
+  .inv-icon { font-size:16px; flex-shrink:0; }
+  .inv-info { flex:1; }
+  .inv-name { font-size:12px; color:rgba(255,255,255,0.88); }
+  .inv-tag { font-size:10px; color:var(--text-dim); font-family:var(--mono); margin-top:1px; }
+
+  /* ── 탐색 모드 오버레이 ── */
+  #explore-layer {
+    position:absolute; inset:0; z-index:5;
+    display:none; pointer-events:none;
+  }
+  #explore-layer.active { display:block; pointer-events:all; }
+  .hotspot {
+    position:absolute; cursor:pointer;
+    border:2px solid rgba(255,255,255,0); border-radius:6px;
+    transition:all 0.2s; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:4px;
+  }
+  .hotspot:hover { border-color:rgba(255,255,255,0.5); background:rgba(255,255,255,0.07); }
+  .hotspot-icon { font-size:22px; opacity:0; transition:opacity 0.2s; }
+  .hotspot:hover .hotspot-icon { opacity:1; }
+  .hotspot-label {
+    font-size:11px; color:rgba(255,255,255,0.7); background:rgba(0,0,0,0.7);
+    padding:3px 8px; border-radius:3px; opacity:0; transition:opacity 0.2s;
+    white-space:nowrap;
+  }
+  .hotspot:hover .hotspot-label { opacity:1; }
+
+  /* ── 아이템 액션 메뉴 ── */
+  #item-menu {
+    position:absolute; z-index:30;
+    background:rgba(10,10,18,0.96); border:1px solid rgba(255,255,255,0.12);
+    border-radius:8px; padding:6px; display:none; flex-direction:column; gap:2px;
+    min-width:140px; box-shadow:0 8px 32px rgba(0,0,0,0.8);
+  }
+  #item-menu.show { display:flex; }
+  .item-menu-header {
+    font-size:11px; color:var(--text-dim); font-family:var(--mono);
+    padding:4px 10px 6px; border-bottom:1px solid rgba(255,255,255,0.06); margin-bottom:2px;
+  }
+  .item-action {
+    display:flex; align-items:center; gap:8px;
+    padding:8px 12px; border-radius:4px; cursor:pointer;
+    font-size:14px; color:rgba(255,255,255,0.85); transition:background 0.15s;
+  }
+  .item-action:hover { background:rgba(255,255,255,0.08); }
+  .item-action.highlight { color:var(--gold); }
+  .item-action.highlight:hover { background:rgba(200,168,48,0.1); }
+
+  /* ── 탐색 모드 버튼 ── */
+  #explore-btn {
+    position:absolute; bottom:220px; left:50%; transform:translateX(-50%);
+    z-index:7; background:rgba(0,0,0,0.7); border:1px solid rgba(255,255,255,0.25);
+    color:rgba(255,255,255,0.8); padding:10px 28px; border-radius:6px;
+    font-size:14px; cursor:pointer; font-family:var(--font); letter-spacing:0.05em;
+    display:none; transition:all 0.2s;
+  }
+  #explore-btn:hover { border-color:rgba(255,255,255,0.5); color:#fff; }
+  #explore-done {
+    position:absolute; bottom:220px; right:24px;
+    z-index:7; background:rgba(0,0,0,0.82); border:1.5px solid var(--gold);
+    color:var(--gold); padding:11px 26px; border-radius:6px;
+    font-size:14px; font-weight:500; cursor:pointer; font-family:var(--font);
+    display:none; transition:all 0.2s; letter-spacing:0.04em;
+    box-shadow:0 0 12px rgba(200,168,48,0.2);
+  }
+  #explore-done:hover { background:rgba(200,168,48,0.12); box-shadow:0 0 20px rgba(200,168,48,0.35); }
+  #explore-done.top-return {
+    top:20px; left:20px; right:auto; bottom:auto;
+    z-index:9;
+    border-color:rgba(255,255,255,0.28); color:rgba(255,255,255,0.82);
+  }
+
+  /* ── 대화 박스 ── */
+  #dialog-area {
+    position:absolute; bottom:0; left:0; right:0; height:220px;
+    z-index:6; cursor:pointer; pointer-events:all;
+  }
+  #dialog-gradient {
+    position:absolute; inset:0;
+    background:linear-gradient(to top, rgba(0,0,0,0.93) 0%, rgba(0,0,0,0.82) 45%, rgba(0,0,0,0.25) 75%, transparent 100%);
+  }
+  #dialog-accent { position:absolute; left:0; bottom:0; width:5px; height:160px; border-radius:0 3px 3px 0; transition:background 0.3s; }
+  #dialog-content { position:absolute; bottom:0; left:0; right:0; padding:0 50px 28px; }
+  #speaker-name {
+    font-size:19px; font-weight:700; letter-spacing:0.05em; margin-bottom:7px;
+    transition:color 0.3s; display:flex; align-items:center; gap:10px;
+  }
+  #speaker-name::after { content:''; flex:0 0 100px; height:2px; background:currentColor; opacity:0.35; border-radius:2px; }
+  #dialog-text { font-size:19px; color:var(--text); line-height:1.75; letter-spacing:0.02em; text-shadow:0 1px 6px rgba(0,0,0,0.9); min-height:52px; }
+  .cursor-blink { display:inline-block; width:2px; height:17px; background:rgba(255,255,255,0.65); margin-left:3px; vertical-align:middle; animation:blink 0.8s infinite; }
+
+  /* ── 선택지 ── */
+  #choices {
+    position:absolute; bottom:230px; left:50%; transform:translateX(-50%);
+    display:none; flex-direction:column; gap:8px; z-index:14; min-width:500px;
+  }
+  #choices.show { display:flex; }
+  .choice-btn {
+    background:rgba(0,0,0,0.78); border:1px solid rgba(255,255,255,0.15);
+    border-radius:6px; padding:13px 22px; color:rgba(255,255,255,0.9);
+    font-size:16px; font-family:var(--font); cursor:pointer; text-align:center;
+    transition:all 0.18s; animation:choiceIn 0.3s ease both;
+  }
+  .choice-btn:nth-child(2){animation-delay:0.05s} .choice-btn:nth-child(3){animation-delay:0.1s}
+  @keyframes choiceIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+  .choice-btn:hover { background:rgba(255,255,255,0.1); border-color:rgba(255,255,255,0.4); }
+
+  /* ── 증거 카드 팝업 ── */
+  #ev-popup {
+    position:absolute; top:50%; left:50%; transform:translate(-50%,-50%) scale(0.85);
+    opacity:0; pointer-events:none; z-index:25; transition:all 0.28s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  #ev-popup.show { transform:translate(-50%,-50%) scale(1); opacity:1; pointer-events:all; }
+  .ev-card {
+    width:400px; background:linear-gradient(135deg,rgba(12,12,22,0.97),rgba(22,18,8,0.97));
+    border:1.5px solid var(--gold); border-radius:10px; padding:22px 26px; position:relative;
+    box-shadow:0 0 48px rgba(200,168,48,0.28),0 24px 64px rgba(0,0,0,0.85);
+  }
+  .ev-card::before { content:''; position:absolute; top:0;left:0;right:0; height:3px;
+    background:linear-gradient(90deg,transparent,var(--gold),transparent); border-radius:10px 10px 0 0; }
+  .ev-badge { font-size:9px; color:var(--gold); letter-spacing:0.18em; font-family:var(--mono); margin-bottom:8px; }
+  .ev-title { font-size:19px; color:#F0E8C0; font-weight:700; margin-bottom:10px; }
+  .ev-body { font-size:13px; color:rgba(255,255,255,0.58); line-height:1.75; white-space:pre-line; margin-bottom:12px; }
+  .ev-result { padding-top:10px; border-top:1px solid rgba(200,168,48,0.28); font-size:13px; color:var(--gold); font-weight:600; }
+  .ev-close { position:absolute; top:12px; right:14px; color:rgba(255,255,255,0.35); font-size:18px; cursor:pointer; transition:color 0.2s; }
+  .ev-close:hover { color:#fff; }
+  .ev-actions { display:flex; gap:8px; margin-top:16px; }
+  .ev-btn {
+    flex:1; padding:9px; border-radius:5px; font-size:13px; font-family:var(--font);
+    cursor:pointer; transition:all 0.18s; text-align:center;
+    background:transparent; border:1px solid rgba(255,255,255,0.18); color:rgba(255,255,255,0.7);
+  }
+  .ev-btn:hover { background:rgba(255,255,255,0.08); color:#fff; }
+  .ev-btn.primary { border-color:var(--gold); color:var(--gold); }
+  .ev-btn.primary:hover { background:rgba(200,168,48,0.15); }
+
+  /* ── 심문 UI ── */
+  #interrogation {
+    position:absolute; bottom:230px; left:50%; transform:translateX(-50%);
+    z-index:14; display:none; flex-direction:column; align-items:center; gap:10px;
+  }
+  #interrogation.show { display:flex; }
+  .interro-hint { font-size:12px; color:var(--text-dim); letter-spacing:0.08em; font-family:var(--mono); text-align:center; max-width:520px; }
+  .interro-submit {
+    background:transparent; border:1.5px solid var(--gold); color:var(--gold);
+    padding:12px 44px; border-radius:6px; font-size:15px; font-family:var(--font);
+    font-weight:600; cursor:pointer; letter-spacing:0.05em; transition:all 0.2s;
+  }
+  .interro-submit:hover:not(:disabled) { background:rgba(200,168,48,0.15); }
+  .interro-submit.ready { background:rgba(200,168,48,0.14); color:#F4E7A4; }
+  .interro-submit:disabled { opacity:0.28; cursor:not-allowed; }
+
+  /* ── 연출 ── */
+  #fade-overlay { position:absolute; inset:0; background:#000; z-index:30; opacity:0; pointer-events:none; transition:opacity 0.55s; }
+  #fade-overlay.show { opacity:1; pointer-events:all; }
+  #flash { position:absolute; inset:0; pointer-events:none; z-index:35; opacity:0; background:white; transition:opacity 0.08s; }
+
+  /* ── QR 엔딩 ── */
+  #qr-screen {
+    position:absolute; inset:0; background:
+      radial-gradient(circle at 50% 12%, rgba(200,48,48,0.22), transparent 34%),
+      linear-gradient(180deg, #120a0a 0%, #08080c 62%, #030305 100%);
+    z-index:40;
+    display:none; flex-direction:column; align-items:center; justify-content:center; gap:18px;
+    padding:42px; overflow:hidden;
+  }
+  #qr-screen::before {
+    content:''; position:absolute; inset:28px; border:1px solid rgba(255,255,255,0.08);
+    pointer-events:none;
+  }
+  #qr-screen::after {
+    content:''; position:absolute; left:50%; top:50%; width:520px; height:520px;
+    transform:translate(-50%,-50%) rotate(45deg);
+    border:1px solid rgba(224,80,80,0.16); pointer-events:none;
+  }
+  #qr-screen.show { display:flex; }
+  .qr-case { position:relative; font-size:11px; color:rgba(255,255,255,0.48); letter-spacing:0.22em; font-family:var(--mono); }
+  .qr-main {
+    position:relative; font-size:42px; font-weight:800; color:#fff; text-align:center; line-height:1.28;
+    letter-spacing:0; text-shadow:0 0 26px rgba(224,80,80,0.38);
+  }
+  .qr-main .danger { color:#FF5C5C; }
+  .qr-line { position:relative; width:1px; height:34px; background:linear-gradient(to bottom,transparent,rgba(255,92,92,0.65),transparent); }
+  .qr-box {
+    position:relative; width:150px; height:150px; background:#fff; border-radius:6px;
+    display:flex; align-items:center; justify-content:center; font-size:11px; color:#444; text-align:center;
+    box-shadow:0 18px 48px rgba(0,0,0,0.38);
+  }
+  .qr-msg {
+    position:relative; font-size:15px; color:rgba(255,255,255,0.72); text-align:center; line-height:1.85;
+  }
+  .qr-warning {
+    position:relative; display:flex; gap:10px; align-items:center; justify-content:center;
+    padding:8px 14px; border:1px solid rgba(255,92,92,0.4); color:#FFD5D5;
+    background:rgba(224,80,80,0.08); font-size:13px; letter-spacing:0.04em;
+  }
+
+  /* ── 배드엔딩 ── */
+  #bad-ending {
+    position:absolute; inset:0; background:rgba(60,0,0,0.94); z-index:38;
+    display:none; flex-direction:column; align-items:center; justify-content:center; gap:16px;
+  }
+  #bad-ending.show { display:flex; }
+  .bad-title { font-size:38px; font-weight:700; color:#E05050; letter-spacing:0.1em; }
+  .bad-sub { font-size:15px; color:rgba(255,255,255,0.55); text-align:center; line-height:1.8; }
+  .bad-retry { margin-top:12px; background:transparent; border:1px solid rgba(255,255,255,0.25); color:rgba(255,255,255,0.65); padding:10px 32px; border-radius:4px; font-size:14px; cursor:pointer; font-family:var(--font); transition:all 0.2s; }
+  .bad-retry:hover { background:rgba(255,255,255,0.08); color:#fff; }
+
+  /* ── 타이틀 ── */
+  #title-screen {
+    position:absolute; inset:0; background:#0a0a0f; z-index:50;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px;
+    transition:opacity 0.6s;
+  }
+  .tl-case { font-size:11px; color:var(--text-dim); letter-spacing:0.22em; font-family:var(--mono); }
+  .tl-main { font-size:40px; font-weight:300; color:var(--text); letter-spacing:0.04em; text-align:center; line-height:1.35; animation:fadeInUp 0.8s ease 0.3s both; }
+  @keyframes fadeInUp { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+  .tl-sub { font-size:14px; color:var(--text-dim); margin-top:4px; }
+  .tl-line { width:1px; height:38px; background:linear-gradient(to bottom,transparent,rgba(255,255,255,0.22),transparent); margin:4px 0; }
+  .tl-start {
+    margin-top:28px; background:transparent; border:1px solid rgba(255,255,255,0.22);
+    color:rgba(255,255,255,0.78); padding:12px 52px; border-radius:4px;
+    font-size:15px; cursor:pointer; font-family:var(--font); letter-spacing:0.08em; transition:all 0.22s;
+  }
+  .tl-start:hover { border-color:rgba(255,255,255,0.55); color:#fff; background:rgba(255,255,255,0.05); }
+  .tl-youtube {
+    display:flex; align-items:center; gap:8px;
+    background:transparent; border:1px solid rgba(255,80,80,0.4);
+    color:rgba(255,120,120,0.85); padding:10px 32px; border-radius:4px;
+    font-size:13px; cursor:pointer; font-family:var(--font); letter-spacing:0.06em;
+    transition:all 0.22s; text-decoration:none; margin-top:8px;
+  }
+  .tl-youtube:hover { border-color:rgba(255,80,80,0.8); color:#FF8080; background:rgba(255,80,80,0.06); }
+  .tl-youtube-icon { font-size:16px; }
+  .tl-divider-text {
+    font-size:11px; color:var(--text-dim); letter-spacing:0.1em;
+    display:flex; align-items:center; gap:10px; margin:8px 0;
+  }
+  .tl-divider-text::before,.tl-divider-text::after {
+    content:''; flex:1; height:.5px; background:rgba(255,255,255,0.1); max-width:60px;
+  }
+
+  /* ── 모바일 세로 모드 대응 (dvh 기반 flex 레이아웃) ── */
+  @media (orientation: portrait) and (max-width: 768px) {
+
+    body {
+      align-items: stretch;
+      justify-content: flex-start;
+    }
+
+    #game {
+      width: 100vw;
+      height: 100dvh;          /* 주소창 제외한 실제 높이 */
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* 씬 영역: 상단 60% */
+    #bg-layer {
+      position: relative;
+      flex: 6;
+      inset: auto;
+    }
+    #bg-layer img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center center;
+    }
+
+    /* 캐릭터 */
+    #char-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 60dvh;
+      bottom: auto;
+      pointer-events: none;
+      z-index: 3;
+    }
+    .char-sprite {
+      height: 90%;
+      bottom: 0;
+    }
+    .char-left  { left: 0; }
+    .char-center { left: 50%; transform: translateX(-50%); }
+    .char-right { right: 0; transform: none; }
+
+    /* 비네트 */
+    #vignette { display: none; }
+
+    /* 타임스탬프 */
+    #timestamp {
+      position: absolute;
+      top: 10px; left: 10px;
+      font-size: 11px;
+      z-index: 8;
+    }
+
+    /* 인벤토리 */
+    #inventory {
+      position: absolute;
+      top: 10px; right: 10px;
+      max-width: 55vw;
+      z-index: 8;
+    }
+    .inv-item  { padding: 5px 8px; }
+    .inv-name  { font-size: 11px; }
+    .inv-tag   { font-size: 9px; }
+
+    /* 탐색 레이어 */
+    #explore-layer {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 60dvh;
+      z-index: 5;
+    }
+
+    /* 대화 박스: 하단 40% — flex item */
+    #dialog-area {
+      position: relative;
+      flex: 4;
+      height: auto;
+      top: auto; bottom: auto; left: auto; right: auto;
+      background: #0a0a0f;
+      cursor: pointer;
+      z-index: 6;
+    }
+    #dialog-gradient {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, rgba(0,0,0,0.7) 0%, rgba(10,10,15,1) 30%);
+    }
+    #dialog-accent {
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 5px; height: 100%;
+      border-radius: 0 3px 3px 0;
+    }
+    #dialog-content {
+      position: relative;
+      padding: 14px 20px 12px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    #speaker-name { font-size: 16px; margin-bottom: 8px; }
+    #dialog-text  { font-size: 15px; line-height: 1.7; }
+
+    /* 선택지 */
+    #choices {
+      position: absolute;
+      bottom: 42dvh;
+      left: 50%;
+      transform: translateX(-50%);
+      min-width: 88vw;
+      z-index: 7;
+    }
+    .choice-btn { font-size: 14px; padding: 12px 16px; }
+
+    /* 심문 */
+    #interrogation {
+      position: absolute;
+      bottom: 43dvh;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 7;
+    }
+
+    /* 탐색 완료 버튼 */
+    #explore-done {
+      position: absolute;
+      bottom: 43dvh;
+      right: 16px;
+      font-size: 12px;
+      padding: 9px 16px;
+      z-index: 7;
+    }
+
+    /* 증거 팝업 */
+    .ev-card { width: 88vw; }
+
+    /* 아이템 메뉴 */
+    #item-menu { min-width: 160px; }
+
+    /* 타이틀 */
+    #title-screen {
+      height: 100dvh;
+    }
+    .tl-main { font-size: 26px; }
+    .tl-case { font-size: 10px; }
+    .tl-start { padding: 10px 36px; font-size: 14px; }
+    .tl-youtube { padding: 9px 24px; font-size: 12px; }
+
+    /* QR */
+    .qr-main { font-size: 22px; }
+    .qr-box  { width: 130px; height: 130px; }
+
+    /* 무죄 오버레이 */
+    #verdict-overlay { height: 100dvh; }
+    .verdict-label { font-size: 68px; }
+
+    /* 배드엔딩 */
+    #bad-ending { height: 100dvh; }
+    .bad-title { font-size: 28px; }
+    .bad-sub   { font-size: 14px; }
+  }
+
+
+  /* 모바일 세로: 16:9 원본 화면을 브라우저 폭에 맞춰 통째로 축소 */
+  @media (orientation: portrait) and (max-width: 768px) {
+    :root { --mobile-scene-h: min(56.25vw, 62dvh); }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    body { display: block; }
+
+    #game {
+      width: 100vw;
+      height: 100dvh;
+      display: block;
+      overflow: hidden;
+      background: #0a0a0f;
+    }
+
+    #bg-layer {
+      position: relative !important;
+      width: 100vw !important;
+      height: var(--mobile-scene-h) !important;
+      flex: none !important;
+      inset: auto !important;
+      overflow: hidden;
+      background: #000;
+    }
+
+    #bg-layer img {
+      position: absolute;
+      inset: 0;
+      width: 100% !important;
+      height: 100% !important;
+      object-fit: contain !important;
+      object-position: center center !important;
+    }
+
+    #char-layer {
+      position: absolute !important;
+      top: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      bottom: auto !important;
+      width: 100vw !important;
+      height: var(--mobile-scene-h) !important;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .char-sprite {
+      bottom: 0 !important;
+      height: 100% !important;
+      max-height: 100% !important;
+      width: auto !important;
+      object-fit: contain !important;
+    }
+
+    .char-left { left: 0 !important; transform: none !important; }
+    .char-center { left: 50% !important; transform: translateX(-50%) !important; }
+    .char-right { right: 0 !important; transform: none !important; }
+
+    #timestamp {
+      top: 10px !important;
+      left: 10px !important;
+      max-width: calc(100vw - 20px);
+    }
+
+    #explore-layer {
+      top: 0 !important;
+      height: var(--mobile-scene-h) !important;
+    }
+
+    #dialog-area {
+      position: relative !important;
+      width: 100vw !important;
+      height: calc(100dvh - var(--mobile-scene-h)) !important;
+      min-height: 0 !important;
+      flex: none !important;
+      inset: auto !important;
+    }
+
+    #choices, #interrogation {
+      bottom: calc(100dvh - var(--mobile-scene-h) + 12px) !important;
+    }
+
+    #explore-done {
+      bottom: calc(100dvh - var(--mobile-scene-h) + 12px) !important;
+    }
+  }
+
+</style>
+
+<style>
+/* MOBILE CENTERED LAYOUT v2
+   - 상단 씬 영역 안에 검정 여백을 만들고
+   - 16:9 배경을 브라우저 폭에 맞춰 contain
+   - 캐릭터도 같은 씬 영역 안에서 중앙 기준으로 배치
+*/
+@media (orientation: portrait) and (max-width: 768px) {
+  html, body {
+    width: 100%;
+    height: 100dvh;
+    background: #000 !important;
+    overflow: hidden !important;
+  }
+
+  #game {
+    width: 100vw !important;
+    height: 100dvh !important;
+    display: flex !important;
+    flex-direction: column !important;
+    background: #000 !important;
+    overflow: hidden !important;
+  }
+
+  /* 상단 이미지/캐릭터 씬 영역 */
+  #bg-layer {
+    position: relative !important;
+    inset: auto !important;
+    flex: 0 0 45dvh !important;
+    width: 100vw !important;
+    height: 45dvh !important;
+    background: #000 !important;
+    overflow: hidden !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 38px 0 18px !important; /* 위 검정 여백 */
+  }
+
+  #bg-layer img {
+    position: relative !important;
+    inset: auto !important;
+    width: 100vw !important;
+    height: auto !important;
+    max-height: 100% !important;
+    object-fit: contain !important;
+    object-position: center center !important;
+    display: block !important;
+  }
+
+  #char-layer {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    height: 45dvh !important;
+    padding-top: 38px !important;
+    padding-bottom: 18px !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+    pointer-events: none !important;
+    z-index: 3 !important;
+  }
+
+  .char-sprite {
+    height: calc(100% - 56px) !important;
+    bottom: 18px !important;
+    object-fit: contain !important;
+  }
+
+  .char-left { left: 14% !important; }
+  .char-center { left: 50% !important; transform: translateX(-50%) !important; }
+  .char-right { right: 14% !important; }
+
+  #timestamp {
+    top: 18px !important;
+    left: 14px !important;
+    z-index: 8 !important;
+  }
+
+  #explore-layer {
+    top: 0 !important;
+    height: 45dvh !important;
+  }
+
+  #dialog-area {
+    position: relative !important;
+    flex: 1 1 auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    background: #0a0a0f !important;
+    z-index: 6 !important;
+  }
+
+  #dialog-gradient {
+    background: linear-gradient(to bottom, rgba(0,0,0,0.76) 0%, rgba(10,10,15,1) 24%) !important;
+  }
+
+  #dialog-content {
+    justify-content: flex-start !important;
+    padding-top: min(28dvh, 210px) !important;
+  }
+
+  #choices {
+    bottom: 55dvh !important;
+  }
+}
+</style>
+
+</head>
+<body>
+<div id="game">
+
+  <div id="bg-layer"><img id="bg-img" src="" alt=""></div>
+
+  <div id="video-layer">
+    <video id="main-video" playsinline></video>
+    <button id="video-skip">건너뛰기 ▶</button>
+  </div>
+
+  <div id="vignette"></div>
+  <div id="verdict-overlay">
+    <div class="verdict-label">무죄</div>
+    <div class="verdict-sub">THE DEFENDANT IS NOT GUILTY</div>
+  </div>
+
+  <div id="timestamp"><span class="ts-dot"></span><span id="ts-text"></span></div>
+
+  <div id="char-layer">
+    <img id="char-left"   class="char-sprite char-left"   src="" style="display:none">
+    <img id="char-center" class="char-sprite char-center" src="" style="display:none">
+    <img id="char-right"  class="char-sprite char-right"  src="" style="display:none">
+  </div>
+
+  <div id="inventory"></div>
+
+  <!-- 탐색 모드 -->
+  <div id="explore-layer"></div>
+  <button id="explore-btn" onclick="enterExplore()">🔍 조사하기</button>
+  <button id="explore-done" onclick="exitExplore()">완료 ✓</button>
+
+  <!-- 아이템 액션 메뉴 -->
+  <div id="item-menu">
+    <div class="item-menu-header" id="item-menu-name"></div>
+  </div>
+
+  <!-- 심문 -->
+  <div id="interrogation">
+    <div class="interro-hint">인벤토리에서 증거를 선택 후 제출하세요</div>
+    <button class="interro-submit" id="submit-btn" disabled onclick="submitEvidence()">증거 제출</button>
+  </div>
+
+  <!-- 대화 박스 -->
+  <div id="dialog-area" onclick="handleDialogClick()">
+    <div id="dialog-gradient"></div>
+    <div id="dialog-accent"></div>
+    <div id="dialog-content">
+      <div id="speaker-name"></div>
+      <div id="dialog-text"><span class="cursor-blink"></span></div>
+    </div>
+  </div>
+
+  <div id="choices"></div>
+
+  <!-- 증거 카드 팝업 -->
+  <div id="ev-popup">
+    <div class="ev-card">
+      <span class="ev-close" onclick="closeEvPopup()">✕</span>
+      <div class="ev-badge" id="ev-badge"></div>
+      <div class="ev-title" id="ev-title"></div>
+      <div class="ev-body"  id="ev-body"></div>
+      <div class="ev-result" id="ev-result"></div>
+      <div class="ev-actions" id="ev-actions"></div>
+    </div>
+  </div>
+
+  <div id="fade-overlay"></div>
+  <div id="flash"></div>
+
+  <!-- 배드엔딩 -->
+  <div id="bad-ending">
+    <div class="bad-title">유죄 판결</div>
+    <div class="bad-sub">결정적인 증거를 제출하지 못했습니다.<br>민준은 유죄를 선고받았습니다.<br><br>다시 시도하거나, 영상에서 정답을 확인해보세요.</div>
+    <button class="bad-retry" onclick="retryInterro()">다시 시도하기</button>
+  </div>
+
+  <!-- QR 엔딩 -->
+  <div id="qr-screen">
+    <div class="qr-case">CASE CLOSED · 2026-CF-0722</div>
+    <div class="qr-line"></div>
+    <div class="qr-main">여름철 밀폐공간 질식사고,<br><span class="danger">진짜 죽습니다.</span></div>
+    <div class="qr-warning">환기 없이 들어가지 마세요 · 측정 없이 작업하지 마세요</div>
+    <div class="qr-line"></div>
+    <div class="qr-box" style="font-size:13px;color:#555;padding:12px;">
+      <div style="font-size:28px;margin-bottom:6px;">📱</div>
+      QR코드<br>준비 중
+    </div>
+    <div class="qr-msg">여름철 밀폐공간, 당신의 확인이 생명을 지킵니다.<br>환기 → 산소농도 측정 → 감시인 배치</div>
+    <button onclick="location.reload()" style="margin-top:16px;background:transparent;border:1px solid rgba(255,255,255,0.2);color:rgba(255,255,255,0.5);padding:8px 28px;border-radius:4px;font-size:13px;cursor:pointer;font-family:var(--font);letter-spacing:0.05em;transition:all 0.2s;" onmouseover="this.style.borderColor='rgba(255,255,255,0.5)';this.style.color='rgba(255,255,255,0.8)'" onmouseout="this.style.borderColor='rgba(255,255,255,0.2)';this.style.color='rgba(255,255,255,0.5)'">처음부터 다시</button>
+  </div>
+
+  <!-- 타이틀 -->
+  <div id="title-screen">
+    <div class="tl-case">CASE NO. 2026-CF-0722</div>
+    <div class="tl-line"></div>
+    <div class="tl-main">저탄장의 진실</div>
+    <div class="tl-sub">그건 살인사건이 아니었다</div>
+    <div class="tl-line"></div>
+    <img src="video_first_page_qr_cta.png" alt="영상 먼저 보기" style="max-width:280px;border-radius:8px;opacity:0.9;margin-bottom:4px;" onerror="this.style.display='none'">
+    <a class="tl-youtube" href="https://www.youtube.com/watch?v=YOUR_VIDEO_ID" target="_blank" rel="noopener">
+      <span class="tl-youtube-icon">▶</span>
+      영상 먼저 보고 오기
+    </a>
+    <div class="tl-divider-text">또는</div>
+    <button class="tl-start" onclick="startGame()">바로 수사 시작</button>
+    <div style="font-size:11px;color:var(--text-dim);margin-top:8px;letter-spacing:.04em;">영상을 보면 더 잘 이해할 수 있어요</div>
+  </div>
+
+</div>
+<script>
+// ═══════════════════════════════════════════
+// 데이터
+// ═══════════════════════════════════════════
+
+const CHAR_COLOR = {
+  '지현':'#4A90D9','민준':'#6BB8A8','후윤':'#E8913A',
+  '검사':'#C04040','판사':'#C8A830','내레이션':'#8878D0','':  'rgba(255,255,255,0.3)',
+};
+
+// 아이템 (인벤토리 도구 + 증거)
+const ITEMS = {
+  // 도구 (사용 가능)
+  thermometer: {
+    icon:'🌡️', name:'온도계', tag:'도구', type:'tool',
+    desc:'체감온도를 측정할 수 있다.',
+    actions: ['보기','사용'],
+  },
+  gas_meter: {
+    icon:'💨', name:'가스농도측정기', tag:'도구', type:'tool',
+    desc:'밀폐공간 내 산소 및 유해가스 농도를 측정한다.',
+    actions: ['보기','사용'],
+  },
+  dust_mask: {
+    icon:'😷', name:'방진마스크', tag:'장비', type:'tool',
+    desc:'분진과 유해물질로부터 호흡기를 보호한다.',
+    actions: ['보기','사용'],
+  },
+  // 증거
+  E01: {
+    icon:'📋', name:'폭염작업 일지', tag:'증거 #01', type:'evidence',
+    badge:'EVIDENCE · 01',
+    title:'폭염 휴게시설 점검표',
+    body:'담당자: 민준\n점검 시각: 14:00\n자필 서명 확인됨',
+    result:'→ 직무 수행 중 발견. 살인 동기 없음.',
+    actions:['보기'],
+  },
+  E02: {
+    icon:'🌡️', name:'내부온도 측정값', tag:'증거 #02', type:'evidence',
+    badge:'EVIDENCE · 02',
+    title:'저탄장 내부 온도',
+    body:'측정값: 44°C\n외부 기온: 35°C\n철제 지붕 복사열 중첩',
+    result:'→ 비 온 날 냉각 → 수사 당시 "이상 없음"',
+    actions:['보기'],
+  },
+  E03: {
+    icon:'💨', name:'산소농도 측정값', tag:'증거 #03', type:'evidence',
+    badge:'EVIDENCE · 03',
+    title:'산소농도 측정값',
+    body:'측정값: 17.8%\n법적 기준: 18% 미만 = 산소결핍\n환기구 없음',
+    result:'→ 밀폐공간 해당 / 표지판 미설치',
+    actions:['보기'],
+  },
+  E04: {
+    icon:'🏗️', name:'구조변경 이력', tag:'증거 #04', type:'evidence',
+    badge:'EVIDENCE · 04',
+    title:'구조 변경 이력',
+    body:'옥외 → 옥내 구조 변경\n밀폐공간 재지정 없음',
+    result:'→ 위험성 평가 미실시',
+    actions:['보기'],
+  },
+  E05: {
+    icon:'📄', name:'현장 감식 보고서', tag:'증거 #05', type:'evidence',
+    badge:'EVIDENCE · 05',
+    title:'현장 감식 보고서',
+    body:'작성일: 2026년 7월 23일\n기상: 비\n판정: 특이사항 없음',
+    result:'→ 사고 당일과 다른 조건에서 작성됨',
+    actions:['보기'],
+  },
+  E06: {
+    icon:'👮', name:'경찰 현장 진술', tag:'증거 #06', type:'evidence',
+    badge:'EVIDENCE · 06',
+    title:'경찰 현장 진술',
+    body:'최초 도착 경찰관 진술\n피고인, 현장에서 CPR 중 발견',
+    result:'→ 피고인은 그 상황에서도 심폐소생술 중',
+    actions:['보기'],
+  },
+};
+
+// ═══════════════════════════════════════════
+// 씬 스크립트
+// ═══════════════════════════════════════════
+// action 종류:
+//   video / fade / evidence_popup / explore / choice / interrogation / qr / bad
+// explore: { hotspots:[{id,label,icon,x,y,w,h,result}], canExit:true }
+//   result: { type:'pickup'|'use_result', itemId, nextLine }
+
+const SCRIPT = [
+
+  // ── 0: 1차 현장 진입 ──
+  {
+    bg:'assets/char/huyun_default.png',
+    timestamp:'2026년 7월 23일   10:15',
+    chars:{},
+    speaker:'후윤', text:'지현아, 하필 이런 일로 만나네..',
+  },
+
+  // ── 2: 탐색 — 사건 현장 (문서 + 천장 클릭) ──
+  {
+    bg:'assets/bg/crime_scene.jpg',
+    chars:{},
+    speaker:'내레이션', text:'현장을 둘러보자. 무언가 단서가 있을지도 모른다.',
+    action:'explore',
+    exploreId:'scene1',
+    hotspots:[
+      {
+        id:'doc', label:'문서 줍기', icon:'📄',
+        x:'0%', y:'73%', w:'100%', h:'27%',
+        pickup:'E01',
+        pickupMsg:'체감온도 측정일지를 습득했다.',
+        talkLine: 3,
+      },
+      {
+        id:'roof', label:'천장 살피기', icon:'🔍',
+        x:'10%', y:'5%', w:'80%', h:'22%',
+        talkLine: 5,
+      },
+    ],
+    doneLabel:'둘러보기',
+    fullscreenStart:true,
+    afterLine: 8,
+    requiredHotspots:['doc','roof'],
+    requiredMsg:'문서와 천장을 모두 둘러보세요.',
+  },
+
+  // ── 4: 문서 클릭 후 → 민준 질문 ──
+  {
+    bg:'assets/char/jihyun_work.png',
+    chars:{},
+    speaker:'지현', text:'선배, 근데 민준이는 왜 여기 있었던 거에요?',
+  },
+  {
+    bg:'assets/char/huyun_answer.png',
+    chars:{},
+    speaker:'후윤', text:'아, 요즘 작업할 때 한 시간마다 체감온도 재야 하거든.',
+    returnAfterLine:true,
+  },
+
+  // ── 6: 천장 클릭 → 옥내 질문 ──
+  {
+    bg:'assets/char/jihyun_work_lookup.png',
+    chars:{},
+    speaker:'지현', text:'선배, 그런데 여기 원래 실내였나요?',
+  },
+  {
+    bg:'assets/char/huyun_answer.png',
+    chars:{},
+    speaker:'후윤', text:'응, 너 퇴사하고 옥내로 바뀌었어.',
+    autoAddItem:'E04',  // 이 대사 출력 완료 후 증거 자동 등록
+    skipAutoPopup:true,
+    returnAfterLine:true,
+  },
+  {
+    bg:'assets/char/jihyun_work_serious.png',
+    chars:{},
+    speaker:'',  text:'',  // 지현 굳는 정적
+  },
+  {
+    bg:'assets/char/jihyun_work.png',
+    chars:{},
+    speaker:'지현', text:'선배, 저 내일 다시 와봐도 되나요?',
+  },
+  {
+    bg:'assets/char/huyun_default.png',
+    chars:{},
+    speaker:'후윤', text:'그럼, 언제든지.',
+  },
+
+  // ── 10: 페이드 → 장소 선택 ──
+  { action:'fade', dir:'out' },
+  {
+    bg:'assets/bg/s3.png',
+    timestamp:'2026년 7월 24일   13:30',
+    chars:{},
+    speaker:'내레이션', text:'어디로 먼저 갈까?',
+    action:'fade', dir:'in',
+  },
+
+  // ── 장소 선택지 ──
+  {
+    speaker:'',  text:'',
+    action:'choice3',
+    choices:[
+      {
+        label:'🏪 안전창고 — 장비 챙기기',
+        correct: true,
+        afterLine: 16,
+      },
+      {
+        label:'🏭 저탄장 — 바로 현장으로',
+        correct: true,
+        wrongMsg:'',
+        afterLine: 13,  // 저탄장 먼저 가면 경고 씬으로
+      },
+    ],
+  },
+
+  // ── 11: 저탄장 먼저 갔을 때 경고 ──
+  {
+    bg:'assets/bg/coal_heat.jpg',
+    timestamp:'',
+    chars:{},
+    speaker:'지현', text:'숨이 막힌다...',
+  },
+  {
+    speaker:'', text:'',
+    action:'explore',
+    exploreId:'field_without_equipment',
+    returnButton:true,
+    doneLabel:'돌아가기',
+    afterLine:16,
+    hotspots:[
+      {
+        id:'field_check', label:'현장 확인', icon:'🔍',
+        x:'0%', y:'0%', w:'100%', h:'100%',
+        talkLine:15,
+      },
+    ],
+  },
+  {
+    speaker:'내레이션', text:'장비를 챙겨오는 게 좋겠어.',
+    _returnToExplore: true,
+  },
+
+  // ── 12: 안전창고 ──
+  { action:'fade', dir:'out' },
+  {
+    bg:'assets/bg/safety_storage.jpg',
+    chars:{},
+    speaker:'내레이션', text:'안전창고. 측정 장비들이 보관되어 있다.',
+    action:'fade', dir:'in',
+  },
+
+  // ── 탐색 — 안전창고 (장비 습득) ──
+  {
+    speaker:'내레이션', text:'필요한 장비를 챙기자.',
+    action:'explore',
+    exploreId:'storage',
+    emptyMsg:'오늘은 필요 없을 것 같아.',
+    hotspots:[
+      {
+        id:'thermo', label:'온습도계 챙기기', icon:'🌡️',
+        x:'35.5%', y:'41.5%', w:'4.2%', h:'11%',
+        pickup:'thermometer',
+        pickupMsg:'온습도계를 챙겼다. 내부 온도와 습도를 측정할 수 있다.',
+      },
+      {
+        id:'gas', label:'가스측정기 챙기기', icon:'💨',
+        x:'40.6%', y:'41%', w:'4.8%', h:'11.5%',
+        pickup:'gas_meter',
+        pickupMsg:'가스농도측정기를 챙겼다. 산소농도와 CO 농도를 측정할 수 있다.',
+      },
+      {
+        id:'mask', label:'방진마스크 챙기기', icon:'😷',
+        x:'31%', y:'59%', w:'16%', h:'14%',
+        pickup:'dust_mask',
+        pickupMsg:'방진마스크를 챙겼다.',
+      },
+    ],
+    doneLabel:'창고 나가기',
+    afterLine: 19,
+    requiredItems:['thermometer','gas_meter','dust_mask'],
+    requiredMsg:'온습도계, 가스농도측정기, 방진마스크를 챙기세요.',
+  },
+
+  // ── 13: 페이드 → 2차 현장 ──
+  { action:'fade', dir:'out' },
+  {
+    bg:'assets/char/jihyun_work.png',
+    timestamp:'2026년 7월 24일   13:50',
+    chars:{},
+    speaker:'내레이션', text:'사고 당일과 같은 시간. 같은 조건. 같은 장소.',
+    action:'fade', dir:'in',
+  },
+  { speaker:'지현', text:'숨막혀...' },
+
+  // ── 16: 탐색 — 폭염 저탄장 (장비 사용) ──
+  {
+    speaker:'내레이션', text:'인벤토리의 장비를 사용해 조사하자.',
+    action:'explore',
+    exploreId:'heat_scene',
+    emptyMsg:'인벤토리의 장비를 사용해 보자.',
+    hotspots:[],
+    doneLabel:'조사 완료',
+    afterLine: 23,
+    requiredItems:['E02','E03'],
+    requiredMsg:'온도계와 가스농도측정기를 사용해 측정하세요.',
+  },
+
+  // ── 17: 법정 ──
+  { action:'fade', dir:'out' },
+  {
+    bg:'assets/char/prosecutor_arms.png',
+    timestamp:'2026년 8월 12일   14:00',
+    chars:{},
+    speaker:'검사', text:'현장 감식 보고서에 따르면 특이사항은 없었습니다.',
+    action:'fade', dir:'in',
+  },
+  { speaker:'검사', text:'뭐, 일반적인 작업장입니다.' },
+  { bg:'assets/char/jihyun_suit.png',
+    chars:{},
+    speaker:'지현', text:'언제 확인하셨습니까?' },
+
+  // ── 24: 1차 심문 — 비 온 날 폭염특보 ──
+  {
+    bg:'assets/char/jihyun_suit_determined.png',
+    chars:{},
+    speaker:'내레이션', text:'증거를 제시해야해.',
+    action:'interrogation',
+    hint:'사고 당일 현장 환경을 입증할 수 있는 증거를 선택하세요.',
+    correct:['E02','E04'],
+    wrongMsg:'사고 당일의 환경 조건을 입증할 수 있는 증거를 선택하세요.',
+    afterLine: 29,
+  },
+
+  // ── 25~: 1차 심문 정상루트 ──
+  { bg:'assets/char/jihyun_suit_determined.png', chars:{}, speaker:'지현', text:'현장 감식 보고서의 작성일인 7월 23일에는 비가 왔습니다.' },
+  { speaker:'지현', text:'하지만, 사고 당일인 7월 22일에는 폭염특보가 발령됐습니다.' },
+  { bg:'assets/char/prosecutor_arms.png',
+    chars:{},
+    speaker:'검사', text:'그게 무슨 상관입니까?' },
+  { bg:'assets/char/jihyun_suit_determined.png',
+    chars:{},
+    speaker:'지현', text:'비가 오면 작업장의 기온이 내려갑니다.' },
+  { speaker:'지현', text:'습도로 인해서 공기 중의 먼지도 가라앉고요.' },
+  { speaker:'지현', text:'사고 현장과 다르다는 겁니다.' },
+
+  // ── 29: 검사 마지막 반박 ──
+  { bg:'assets/char/prosecutor_arms.png',
+    chars:{},
+    speaker:'검사', text:'하지만, 저탄장 내부는 실내고 휴게시설도 있었습니다.' },
+
+  // ── 32: 2차 심문 — 선택지 3개 ──
+  {
+    bg:'assets/char/jihyun_suit_determined.png',
+    chars:{},
+    speaker:'', text:'',
+    action:'choice3',
+    choices:[
+      {
+        label:'그곳의 구조가 변경됐다는 사실을',
+        correct: false,
+        wrongMsg:'구조 변경은 이미 입증됐습니다. 지금 필요한 건 다른 증거입니다.',
+      },
+      {
+        label:'그곳이 밀폐공간이었다는 사실을',
+        correct: true,
+        afterLine: 39,
+      },
+      {
+        label:'그곳에 휴게시설이 없었다는 사실을',
+        correct: false,
+        wrongMsg:'검사는 방금 휴게시설이 있었다고 했습니다. 핵심을 짚으세요.',
+      },
+    ],
+  },
+
+  // ── 33: 선택 후 → 증거 제출 ──
+  {
+    bg:'assets/char/jihyun_suit_determined.png',
+    chars:{},
+    speaker:'지현', text:'그날, 사고 현장은 밀폐 공간이었습니다.',
+    action:'interrogation',
+    hint:'밀폐공간임을 증명하는 증거를 제출하세요.',
+    correct:['E02','E03'],
+    wrongMsg:'그 증거로는 밀폐공간 여부를 입증할 수 없습니다.',
+    afterLine: 40,
+  },
+
+  // ── 34: 2차 심문 정상루트 ──
+  { bg:'assets/char/jihyun_suit_determined.png', chars:{}, speaker:'지현', text:'폭염특보가 내려졌던 7월 24일,' },
+  { speaker:'지현', text:'저는 현장에 다시 방문했습니다.' },
+  { speaker:'지현', text:'환기가 제대로 되지 않는 저탄장 내부는' },
+  { bg:'assets/char/jihyun_suit_determined.png',
+    chars:{},
+    speaker:'지현', text:'48도.' },
+  { speaker:'지현', text:'석탄에서 발생하는 일산화탄소로' },
+  { speaker:'지현', text:'공기의 질이 급격히 나빠지고 있었습니다.' },
+  { speaker:'지현', text:'열사병과 판단력 저하가' },
+  { speaker:'지현', text:'나타날 수 있는 상황이었습니다.' },
+  { bg:'assets/char/prosecutor_arms.png', chars:{}, speaker:'검사', text:'흠, 그러면 사인이 열사병이라는 겁니까?' },
+  { bg:'assets/char/jihyun_suit_determined.png', chars:{}, speaker:'지현', text:'온열질환의 치사율은 80%입니다.' },
+  { bg:'assets/bg/courtroom.jpg', chars:{},
+    speaker:'내레이션', text:'땅.' },
+  { speaker:'판사', text:'검사, 구형하세요.' },
+  { bg:'assets/char/prosecutor_sweat.png', chars:{}, speaker:'검사', text:'(한숨) 징역 1년 구형합니다.' },
+  { bg:'assets/bg/courtroom.jpg', chars:{}, speaker:'판사', text:'변호인, 최후변론 하시겠습니까?' },
+  { bg:'assets/char/jihyun_suit_determined.png', chars:{}, speaker:'지현', text:'마지막으로 한 가지만 말씀드리겠습니다.' },
+  {
+    bg:'assets/bg/cpr_flashback.jpg',
+    chars:{},
+    speaker:'지현', text:'현장에 도착했던 경찰의 말에 따르면,',
+    action:'evidence_popup', itemId:'E05', autoAdd:true,
+  },
+  { speaker:'지현', text:'피고인은,' },
+  { speaker:'지현', text:'그 상황에서도' },
+  { speaker:'지현', text:'심폐소생술을 하고 있었습니다.' },
+  { bg:'assets/char/prosecutor_shocked.png', chars:{}, speaker:'', text:'' },
+  { bg:'assets/bg/courtroom.jpg', chars:{}, speaker:'판사', text:'산업안전보건법 제39조에 따르면,' },
+  { speaker:'판사', text:'사업주는 폭염·한파에 장시간 작업함에 따라 발생하는 건강장해에 대해 보건조치를 해야 합니다.' },
+  { speaker:'판사', text:'그러나 이 사건에서는 보건조치를 모두 이행했음에도 불구하고,' },
+  { speaker:'판사', text:'근로자가 사망했습니다.' },
+  { speaker:'판사', text:'어쩌면 실내여서,' },
+  { speaker:'판사', text:'휴게공간이 있어서,' },
+  { speaker:'판사', text:'늘 일하는 곳이어서' },
+  { speaker:'판사', text:'우리 모두 방심했을지도 모릅니다.' },
+  { speaker:'판사', text:'저까지도,' },
+  { speaker:'판사', text:'이 상황에서 사람이 "죽을 수도 있다"는 경각심이 부족했던 것 같습니다.' },
+  { speaker:'판사', text:'판결하겠습니다.' },
+  { bg:'assets/bg/courtroom.jpg',
+    chars:{},
+    verdict:true,
+    speaker:'내레이션', text:'무죄.' },
+  { speaker:'내레이션', text:'범인은 없었다.' },
+  { speaker:'내레이션', text:'무관심이 사람을 죽였다.' },
+  { action:'qr' },
+];
+
+// ═══════════════════════════════════════════
+// 상태
+// ═══════════════════════════════════════════
+let cur = 0;
+let inventory = {};       // id → true
+let selectedId = null;    // 심문 시 선택된 증거
+let isTyping = false;
+let typeTimer = null;
+let exploreMode = false;
+let interroMode = false;
+let interroCorrect = [];
+let interroAfter = -1;
+let currentInterroLine = null;
+let evPopupCallback = null;
+let returnToExplore = false;
+let currentExplore = null;
+let pickedInScene = {};   // 현재 탐색씬에서 이미 습득한 hotspot
+let lastTimestampNarrated = null;
+let timestampNarrationMode = false;
+
+// ═══════════════════════════════════════════
+// 유틸
+// ═══════════════════════════════════════════
+const $ = id => document.getElementById(id);
+
+function setTimestamp(t) {
+  if(t){ $('ts-text').textContent=t; $('timestamp').classList.add('show'); }
+  else { $('timestamp').classList.remove('show'); }
+}
+function normalizeTimestampText(t){
+  return String(t||'').replace(/\s+/g,' ').trim();
+}
+function setBg(src){ if(src){ $('bg-img').src=src; } }
+function setChars(chars={}){
+  ['left','center','right'].forEach(p=>{
+    const el=$('char-'+p);
+    if(chars[p]){ el.src=chars[p]; el.style.display='block'; }
+    else { el.style.display='none'; }
+  });
+}
+function setVerdict(show=false){
+  $('verdict-overlay').classList.toggle('show', !!show);
+}
+function setExploreDoneButton(line){
+  $('explore-done').textContent = (line.returnButton || line.fullscreenStart) ? (line.doneLabel||'돌아가기') : (line.doneLabel||'완료')+' ✓';
+  $('explore-done').classList.toggle('top-return', !!line.returnButton);
+}
+function startFullscreenExplore(line){
+  line._fullscreenStarted=true;
+  $('dialog-area').style.display='none';
+  $('dialog-area').style.pointerEvents='none';
+  setExploreDoneButton(line);
+  $('explore-done').style.display='block';
+  $('explore-layer').classList.add('active');
+  exploreMode=true;
+}
+function setAccent(sp){
+  const c=CHAR_COLOR[sp]||CHAR_COLOR[''];
+  $('dialog-accent').style.background=c;
+  $('speaker-name').style.color=c;
+}
+function typeText(txt, cb){
+  const el=$('dialog-text'); el.innerHTML=''; isTyping=true; let i=0;
+  typeTimer=setInterval(()=>{
+    if(i<txt.length){ el.innerHTML=txt.slice(0,++i)+'<span class="cursor-blink"></span>'; }
+    else{ clearInterval(typeTimer); isTyping=false; if(cb)cb(); }
+  }, 22);
+}
+function skipType(){
+  if(!isTyping) return false;
+  clearInterval(typeTimer); isTyping=false;
+  const line=SCRIPT[cur];
+  if(line&&line.text!==undefined) $('dialog-text').innerHTML=line.text+'<span class="cursor-blink"></span>';
+  return true;
+}
+function fadeOut(cb){ const e=$('fade-overlay'); e.classList.add('show'); setTimeout(cb,580); }
+function fadeIn(){ setTimeout(()=>$('fade-overlay').classList.remove('show'),80); }
+function flash(){ const e=$('flash'); e.style.opacity='0.85'; setTimeout(()=>e.style.opacity='0',120); }
+
+// ═══════════════════════════════════════════
+// 인벤토리
+// ═══════════════════════════════════════════
+function addItem(id){
+  if(inventory[id]) return false;
+  inventory[id]=true;
+  renderInventory();
+  return true;
+}
+function renderInventory(){
+  const c=$('inventory'); c.innerHTML='';
+  Object.keys(inventory).forEach(id=>{
+    const item=ITEMS[id]; if(!item) return;
+    const div=document.createElement('div');
+    div.className='inv-item'+(item.type==='evidence'?' evidence':'')+(selectedId===id?' selected':'');
+    div.innerHTML=`<span class="inv-icon">${item.icon}</span><div class="inv-info"><div class="inv-name">${item.name}</div><div class="inv-tag">${item.tag}</div></div>`;
+    div.onclick=e=>{
+      e.stopPropagation();
+      if(exploreMode && currentExplore?.exploreId==='heat_scene' && ['thermometer','gas_meter','dust_mask'].includes(id)){
+        useHeatSceneTool(id);
+        return;
+      }
+      if(item.type==='evidence' && !interroMode){
+        showEvPopup(id, null, false);
+        return;
+      }
+      if(interroMode){
+        if(item.type==='evidence') selectForInterro(id);
+        else showToast('증거를 선택하세요.');
+        return;
+      }
+      showItemMenu(id, e);
+    };
+    c.appendChild(div);
+  });
+}
+
+// ═══════════════════════════════════════════
+// 아이템 메뉴
+// ═══════════════════════════════════════════
+function showItemMenu(id, e){
+  const item=ITEMS[id]; if(!item) return;
+  const menu=$('item-menu');
+  $('item-menu-name').textContent=item.name;
+  menu.innerHTML=`<div class="item-menu-header">${item.name}</div>`;
+
+  // 심문 모드면 선택 액션만
+  if(interroMode){
+    if(item.type==='evidence'){
+      const view=document.createElement('div');
+      view.className='item-action';
+      view.innerHTML='🔍 보기';
+      view.onclick=()=>{ closeItemMenu(); showEvPopup(id, null, false); };
+      menu.appendChild(view);
+
+      const a=document.createElement('div');
+      a.className='item-action highlight';
+      a.innerHTML='✓ 이 증거 선택';
+      a.onclick=()=>{ selectForInterro(id); closeItemMenu(); };
+      menu.appendChild(a);
+    } else {
+      const view=document.createElement('div');
+      view.className='item-action';
+      view.innerHTML='🔍 보기';
+      view.onclick=()=>{ closeItemMenu(); showEvPopup(id, null, false); };
+      menu.appendChild(view);
+    }
+    positionMenu(menu, e); menu.classList.add('show'); return;
+  }
+
+  const actions = item.actions||['보기'];
+  actions.forEach(act=>{
+    const a=document.createElement('div');
+    a.className='item-action'+(act==='사용'?' highlight':'');
+    a.textContent = act==='보기' ? '🔍 보기' : act==='사용' ? '▶ 사용' : act;
+    a.onclick=()=>{ closeItemMenu(); handleItemAction(id,act); };
+    menu.appendChild(a);
+  });
+  positionMenu(menu,e); menu.classList.add('show');
+}
+function positionMenu(menu,e){
+  const x = Math.max(12, Math.min(window.innerWidth-180, e.clientX-160));
+  const y = Math.max(12, Math.min(window.innerHeight-120, e.clientY-10));
+  menu.style.left=x+'px';
+  menu.style.top=y+'px';
+}
+function closeItemMenu(){ $('item-menu').classList.remove('show'); }
+
+function handleItemAction(id,act){
+  const item=ITEMS[id];
+  if(act==='보기'){
+    showEvPopup(id, null, false);
+  } else if(act==='사용'){
+    if(exploreMode && currentExplore?.exploreId==='heat_scene'){
+      useHeatSceneTool(id);
+    } else {
+      showToast('현장에서 사용할 장소를 찾아보세요.');
+    }
+  }
+}
+
+function showInnerNarration(text){
+  $('dialog-area').style.display='block';
+  $('dialog-area').style.pointerEvents='none';
+  $('speaker-name').textContent='내레이션';
+  setAccent('내레이션');
+  typeText(text);
+}
+
+function useHeatSceneTool(id){
+  if(id==='thermometer'){
+    if(inventory.E02){ showToast('이미 온도를 측정했다.'); return; }
+    setBg('assets/bg/thermometer_44.jpg');
+    addItem('E02');
+    flash();
+    showEvPopup('E02', null, false);
+    $('ev-body').textContent='38°C → 41°C → 44°C\n저탄장 내부 온도가 44도까지 치솟는다.\n\n'+$('ev-body').textContent;
+    return;
+  }
+  if(id==='gas_meter'){
+    if(inventory.E03){ showToast('이미 가스 농도를 측정했다.'); return; }
+    setBg('assets/bg/gas_meter.jpg');
+    addItem('E03');
+    flash();
+    showEvPopup('E03', null, false);
+    $('ev-body').textContent='산소농도 17.8%.\n법적 기준인 18%에 못 미친다.\n\n'+$('ev-body').textContent;
+    return;
+  }
+  if(id==='dust_mask'){
+    showInnerNarration('착용하는 게 좋겠어.');
+    return;
+  }
+  showToast('지금은 사용할 필요가 없다.');
+}
+
+// ═══════════════════════════════════════════
+// 증거 카드 팝업
+// ═══════════════════════════════════════════
+function showEvPopup(id, cb=null, autoClose=false){
+  const item=ITEMS[id]; if(!item) return;
+  evPopupCallback=cb;
+  $('ev-badge').textContent = item.badge||item.tag||'';
+  $('ev-title').textContent = item.title||item.name;
+  $('ev-body').textContent  = item.body||item.desc||'';
+  $('ev-result').textContent = item.result||'';
+  $('ev-result').style.display = item.result ? 'block':'none';
+
+  const acts=$('ev-actions'); acts.innerHTML='';
+  const closeBtn=document.createElement('button');
+  closeBtn.className='ev-btn'; closeBtn.textContent='닫기';
+  closeBtn.onclick=()=>closeEvPopup();
+  acts.appendChild(closeBtn);
+  // 심문 모드일 때 "이 증거 제출" 버튼 추가
+  if(interroMode && item.type==='evidence'){
+    const subBtn=document.createElement('button');
+    subBtn.className='ev-btn primary'; subBtn.textContent='이 증거 제출';
+    subBtn.onclick=()=>{ closeEvPopup(); selectForInterro(id); setTimeout(submitEvidence,300); };
+    acts.appendChild(subBtn);
+  }
+
+  $('ev-popup').classList.add('show');
+}
+function closeEvPopup(){
+  $('ev-popup').classList.remove('show');
+  if(evPopupCallback){ const cb=evPopupCallback; evPopupCallback=null; cb(); }
+  else if(!interroMode && !exploreMode) { }
+}
+
+// ═══════════════════════════════════════════
+// 탐색 모드
+// ═══════════════════════════════════════════
+function enterExplore(){
+  $('explore-btn').style.display='none';
+  $('explore-done').style.display='block';
+  $('explore-layer').classList.add('active');
+  $('dialog-area').style.pointerEvents='none';
+  exploreMode=true;
+}
+function exitExplore(){
+  const line=currentExplore||SCRIPT[cur];
+  if(!line) return;
+  if(line.fullscreenStart && !line._fullscreenStarted){
+    startFullscreenExplore(line);
+    return;
+  }
+  if(line.requiredHotspots){
+    const missing=line.requiredHotspots.filter(id=>!pickedInScene[id]);
+    if(missing.length>0){
+      showToast(line.requiredMsg||'먼저 모든 조사를 완료하세요.');
+      return;
+    }
+  }
+  // 필수 아이템 체크
+  if(line.requiredItems){
+    const missing=line.requiredItems.filter(id=>!inventory[id]);
+    if(missing.length>0){
+      showToast(line.requiredMsg||'먼저 모든 조사를 완료하세요.');
+      return;
+    }
+  }
+  $('explore-btn').style.display='none';
+  $('explore-done').style.display='none';
+  $('explore-done').classList.remove('top-return');
+  $('explore-layer').classList.remove('active');
+  $('explore-layer').innerHTML='';
+  $('dialog-area').style.pointerEvents='all';
+  exploreMode=false;
+  pickedInScene={};
+  currentExplore=null;
+  showLine(line.afterLine);
+}
+
+function completeExploreAndContinue(line){
+  $('explore-btn').style.display='none';
+  $('explore-done').style.display='none';
+  $('explore-done').classList.remove('top-return');
+  $('explore-layer').classList.remove('active');
+  $('explore-layer').innerHTML='';
+  $('dialog-area').style.pointerEvents='all';
+  exploreMode=false;
+  pickedInScene={};
+  currentExplore=null;
+  showLine(line.afterLine);
+}
+
+function buildHotspots(line){
+  currentExplore=line;
+  pickedInScene={};
+  if(line.fullscreenStart) line._fullscreenStarted=false;
+  const layer=$('explore-layer');
+  layer.innerHTML='';
+  layer.onclick=line.emptyMsg ? ()=>showToast(line.emptyMsg) : null;
+  (line.hotspots||[]).forEach(hs=>{
+    const div=document.createElement('div');
+    div.className='hotspot';
+    div.style.cssText=`left:${hs.x};top:${hs.y};width:${hs.w};height:${hs.h}`;
+    div.innerHTML=`<span class="hotspot-icon">${hs.icon||'🔍'}</span><span class="hotspot-label">${hs.label||''}</span>`;
+    div.onclick=e=>{ e.stopPropagation(); handleHotspot(hs,div); };
+    layer.appendChild(div);
+  });
+}
+
+function handleHotspot(hs, el){
+  // 이미 습득한 핫스팟
+  if(pickedInScene[hs.id]){ showToast('이미 조사했다.'); return; }
+
+  // 아이템 사용 타입
+  if(hs.useItem){
+    if(!inventory[hs.requireItem||hs.useItem]){
+      showToast(hs.requireMsg||'필요한 장비가 없다.');
+      return;
+    }
+    // 사용 결과 증거 획득
+    addItem(hs.useResult);
+    pickedInScene[hs.id]=true;
+    el.style.opacity='0.3'; el.style.pointerEvents='none';
+    flash();
+    showEvPopup(hs.useResult, null, false);
+    // 팝업에 사용 결과 메시지 추가
+    if(hs.useMsg) $('ev-body').textContent=hs.useMsg+'\n\n'+($('ev-body').textContent);
+    return;
+  }
+
+  // 픽업 타입
+  if(hs.pickup){
+    const added=addItem(hs.pickup);
+    pickedInScene[hs.id]=true;
+    el.style.opacity='0.3'; el.style.pointerEvents='none';
+    if(added){
+      flash();
+      showToast(hs.pickupMsg||`${ITEMS[hs.pickup]?.name||'아이템'}을 획득했다.`);
+      if(ITEMS[hs.pickup]?.type==='evidence'){
+        setTimeout(()=>{
+          if(hs.talkLine!==undefined) showEvPopup(hs.pickup, ()=>exitExploreTemp(hs.talkLine), false);
+          else showEvPopup(hs.pickup, null, false);
+        },400);
+        return;
+      }
+    }
+    if(hs.talkLine!==undefined){
+      setTimeout(()=>exitExploreTemp(hs.talkLine),700);
+    }
+    return;
+  }
+
+  // talkLine 타입
+  if(hs.talkLine!==undefined){
+    pickedInScene[hs.id]=true;
+    el.style.opacity='0.3'; el.style.pointerEvents='none';
+    exitExploreTemp(hs.talkLine);
+  }
+}
+
+function exitExploreTemp(talkLine){
+  // 탐색 잠시 멈추고 대화
+  $('explore-layer').classList.remove('active');
+  $('explore-done').style.display='none';
+  $('dialog-area').style.pointerEvents='all';
+  exploreMode=false;
+  showLine(talkLine);
+}
+function returnToExploreMode(){
+  returnToExplore=false;
+  if(currentExplore?.requiredHotspots?.every(id=>pickedInScene[id])){
+    completeExploreAndContinue(currentExplore);
+    return;
+  }
+  if(currentExplore?.bg!==undefined) setBg(currentExplore.bg);
+  if(currentExplore?.chars!==undefined) setChars(currentExplore.chars);
+  setExploreDoneButton(currentExplore);
+  if(currentExplore?.fullscreenStart){
+    $('dialog-area').style.display='none';
+    $('dialog-area').style.pointerEvents='none';
+    $('explore-done').style.display='none';
+    $('explore-layer').classList.add('active');
+    exploreMode=true;
+    return;
+  }
+  $('explore-layer').classList.add('active');
+  $('explore-done').style.display='block';
+  $('dialog-area').style.pointerEvents='none';
+  exploreMode=true;
+}
+
+// 토스트
+function showToast(msg){
+  let t=document.getElementById('toast');
+  if(!t){ t=document.createElement('div'); t.id='toast'; t.style.cssText='position:fixed;bottom:240px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.85);color:#fff;padding:10px 22px;border-radius:6px;font-size:14px;z-index:99;pointer-events:none;transition:opacity 0.3s;white-space:nowrap;'; document.body.appendChild(t); }
+  t.textContent=msg; t.style.opacity='1';
+  clearTimeout(t._timer);
+  t._timer=setTimeout(()=>t.style.opacity='0',2200);
+}
+
+// ═══════════════════════════════════════════
+// 심문
+// ═══════════════════════════════════════════
+function startInterro(line){
+  interroMode=true;
+  currentInterroLine=line;
+  interroCorrect=line.correct||[];
+  interroAfter=line.afterLine;
+  $('interrogation').querySelector('.interro-hint').textContent=line.hint||'인벤토리에서 증거를 선택 후 제출하세요. 선택된 증거를 다시 누르면 카드를 볼 수 있습니다.';
+  $('interrogation').classList.add('show');
+  $('dialog-area').style.pointerEvents='none';
+  selectedId=null;
+  $('submit-btn').disabled=true;
+  $('submit-btn').classList.remove('ready');
+  $('submit-btn').textContent='증거 제출';
+  renderInventory();
+}
+function selectForInterro(id){
+  if(ITEMS[id]?.type!=='evidence'){ showToast('증거를 선택하세요.'); return; }
+  if(selectedId===id){
+    showEvPopup(id, null, false);
+    return;
+  }
+  selectedId=id;
+  $('submit-btn').disabled=!selectedId;
+  $('submit-btn').classList.toggle('ready', !!selectedId);
+  $('submit-btn').textContent=selectedId ? `${ITEMS[id].name} 제출` : '증거 제출';
+  renderInventory();
+}
+function submitEvidence(){
+  if(!selectedId) return;
+  const ok=interroCorrect.includes(selectedId);
+  $('interrogation').classList.remove('show');
+  $('dialog-area').style.pointerEvents='all';
+  interroMode=false;
+  selectedId=null;
+  $('submit-btn').classList.remove('ready');
+  $('submit-btn').textContent='증거 제출';
+  renderInventory();
+  if(ok){
+    currentInterroLine=null;
+    showLine(interroAfter);
+  }
+  else {
+    const wrongMsg = currentInterroLine?.wrongMsg || SCRIPT[interroAfter-1]?.wrongMsg;
+    if(wrongMsg){
+      // 오답이지만 배드엔딩 대신 토스트 + 재시도
+      showToast(wrongMsg);
+      setTimeout(()=>{
+        interroMode=true; selectedId=null;
+        $('submit-btn').disabled=true;
+        $('submit-btn').classList.remove('ready');
+        $('submit-btn').textContent='증거 제출';
+        if(currentInterroLine) $('interrogation').querySelector('.interro-hint').textContent=currentInterroLine.hint||'인벤토리에서 증거를 선택 후 제출하세요.';
+        $('interrogation').classList.add('show');
+        $('dialog-area').style.pointerEvents='none';
+        renderInventory();
+      }, 1800);
+    } else {
+      $('bad-ending').classList.add('show');
+    }
+  }
+}
+function retryInterro(){
+  $('bad-ending').classList.remove('show');
+  interroMode=true; selectedId=null;
+  $('submit-btn').disabled=true;
+  $('submit-btn').classList.remove('ready');
+  $('submit-btn').textContent='증거 제출';
+  if(currentInterroLine) $('interrogation').querySelector('.interro-hint').textContent=currentInterroLine.hint||'인벤토리에서 증거를 선택 후 제출하세요.';
+  $('interrogation').classList.add('show');
+  $('dialog-area').style.pointerEvents='none';
+  renderInventory();
+}
+
+// ═══════════════════════════════════════════
+// 씬 진행
+// ═══════════════════════════════════════════
+function showLine(idx){
+  if(idx>=SCRIPT.length){ showQR(); return; }
+  cur=idx;
+  const line=SCRIPT[idx];
+  $('dialog-area').style.display='block';
+  if(line.bg!==undefined) setBg(line.bg);
+  if(line.timestamp!==undefined) setTimestamp(line.timestamp);
+  if(line.chars!==undefined) setChars(line.chars);
+  setVerdict(line.verdict);
+
+  if(line.timestamp && line.timestamp!==lastTimestampNarrated){
+    lastTimestampNarrated=line.timestamp;
+    timestampNarrationMode=true;
+    if(line.action==='fade' && line.dir==='in') fadeIn();
+    $('choices').classList.remove('show');
+    $('interrogation').classList.remove('show');
+    $('speaker-name').textContent='내레이션';
+    setAccent('내레이션');
+    typeText(normalizeTimestampText(line.timestamp));
+    return;
+  }
+
+  // 특수 액션
+  if(line.action){
+    // fade가 있으면서 대사도 있는 경우
+    if(line.action==='fade'){
+      if(line.dir==='out'){ fadeOut(()=>showLine(cur+1)); return; }
+      else { fadeIn(); } // 이후 대사 진행
+    } else {
+      handleAction(line); return;
+    }
+  }
+
+  // 대사 출력
+  const sp=line.speaker||'';
+  $('speaker-name').textContent=sp;
+  setAccent(sp);
+  $('choices').classList.remove('show');
+
+  if(line.text!==undefined){
+    typeText(line.text, ()=>{
+      // 대사 완료 후 자동 증거 추가
+      if(line.autoAddItem){
+        const id=line.autoAddItem;
+        const added=addItem(id);
+        if(added){
+          flash();
+          setTimeout(()=>{
+            showToast(`📋 증거 등록됨 — ${ITEMS[id]?.name||id}`);
+            if(!line.skipAutoPopup) setTimeout(()=>showEvPopup(id),600);
+          },300);
+        }
+      }
+    });
+  }
+
+  // explore는 handleAction에서 처리
+}
+
+function handleAction(line){
+  switch(line.action){
+    case 'explore':
+      buildHotspots(line);
+      // 대사 먼저 출력 후 탐색 모드
+      const spEx=line.speaker||'';
+      $('speaker-name').textContent=spEx; setAccent(spEx);
+      if(line.text){
+        typeText(line.text, ()=>{
+          setTimeout(()=>{
+            setExploreDoneButton(line);
+            $('explore-done').style.display='block';
+            if(line.fullscreenStart){
+              $('explore-layer').classList.remove('active');
+              $('dialog-area').style.pointerEvents='all';
+            } else {
+              $('explore-layer').classList.add('active');
+              $('dialog-area').style.pointerEvents='none';
+            }
+            exploreMode=true;
+          },400);
+        });
+      } else {
+        setTimeout(()=>{
+          setExploreDoneButton(line);
+          $('explore-done').style.display='block';
+          if(line.fullscreenStart){
+            $('explore-layer').classList.remove('active');
+            $('dialog-area').style.pointerEvents='all';
+          } else {
+            $('explore-layer').classList.add('active');
+            $('dialog-area').style.pointerEvents='none';
+          }
+          exploreMode=true;
+        },400);
+      }
+      break;
+    case 'video':
+      playVideo(line.src); break;
+    case 'evidence_popup':
+      if(line.autoAdd) addItem(line.itemId);
+      showEvPopup(line.itemId, ()=>showLine(cur+1));
+      break;
+    case 'interrogation':
+      const sp=line.speaker||'';
+      $('speaker-name').textContent=sp; setAccent(sp);
+      typeText(line.text||'', ()=>startInterro(line));
+      break;
+    case 'choice3':
+      const sp3=line.speaker||'';
+      $('speaker-name').textContent=sp3; setAccent(sp3);
+      typeText(line.text||'', ()=>showChoice3(line));
+      break;
+    case 'qr':
+      showQR(); break;
+  }
+}
+
+// ═══════════════════════════════════════════
+// 선택지 3개 시스템
+// ═══════════════════════════════════════════
+function showChoice3(line){
+  const container=$('choices');
+  container.innerHTML='';
+  container.classList.add('show');
+  $('dialog-area').style.pointerEvents='none';
+
+  (line.choices||[]).forEach((ch,i)=>{
+    const btn=document.createElement('button');
+    btn.className='choice-btn';
+    btn.style.animationDelay=(i*0.06)+'s';
+    btn.textContent=ch.label;
+    btn.onclick=()=>handleChoice3(ch, line);
+    container.appendChild(btn);
+  });
+}
+
+function handleChoice3(ch, line){
+  $('choices').innerHTML='';
+  $('choices').classList.remove('show');
+  $('dialog-area').style.pointerEvents='all';
+
+  if(ch.correct){
+    showLine(ch.afterLine);
+  } else {
+    // 오답 — 토스트 후 다시 선택지
+    showToast(ch.wrongMsg||'다시 생각해보세요.');
+    setTimeout(()=>showChoice3(line), 1800);
+    $('dialog-area').style.pointerEvents='none';
+  }
+}
+
+function handleDialogClick(){
+  if(exploreMode||interroMode) return;
+  if($('ev-popup').classList.contains('show')) return;
+  if(skipType()) return;
+  if(timestampNarrationMode){
+    timestampNarrationMode=false;
+    showLine(cur);
+    return;
+  }
+  if(returnToExplore){ returnToExploreMode(); return; }
+  if(SCRIPT[cur]?.returnAfterLine){ returnToExploreMode(); return; }
+  // _returnToExplore 플래그
+  if(SCRIPT[cur]?._returnToExplore){ returnToExploreMode(); return; }
+  showLine(cur+1);
+}
+
+// ═══════════════════════════════════════════
+// 영상
+// ═══════════════════════════════════════════
+function playVideo(src){
+  const layer=$('video-layer'), vid=$('main-video');
+  layer.style.display='block'; vid.src=src; vid.play().catch(()=>{});
+  vid.onended=()=>{ layer.style.display='none'; showLine(cur+1); };
+  vid.onerror=()=>{ console.warn('Video load failed, skipping:', src); layer.style.display='none'; showLine(cur+1); };
+  $('video-skip').onclick=()=>{ vid.pause(); layer.style.display='none'; showLine(cur+1); };
+}
+
+// ═══════════════════════════════════════════
+// 엔딩
+// ═══════════════════════════════════════════
+function showQR(){
+  fadeOut(()=>{ $('qr-screen').classList.add('show'); $('fade-overlay').classList.remove('show'); });
+}
+
+// ═══════════════════════════════════════════
+// 시작
+// ═══════════════════════════════════════════
+function startGame(){
+  const ts=$('title-screen');
+  ts.style.opacity='0';
+  setTimeout(()=>{ ts.style.display='none'; showLine(0); },600);
+}
+
+// 전역 클릭으로 메뉴 닫기
+document.addEventListener('click',e=>{
+  if(!e.target.closest('#item-menu')&&!e.target.closest('.inv-item')) closeItemMenu();
+});
+</script>
+</body>
+</html>
